@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8412f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Toy Catalog">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Toy Catalog</title>
+<style>
+:root{color-scheme:light;--bg:#fff8ef;--card:#fff;--ink:#2a1a1d;--mute:#7a6266;--red:#e8412f;--redd:#c42e1e;--teal:#11877f;--sun:#ffd23f;--line:#efdccc}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2{line-height:1.05;margin:0;font-weight:800}
+header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 12px max(4vw,16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5;box-shadow:0 6px 18px #0002}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,40px);flex:1 1 240px}
+h1 small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
+.sun{background:var(--sun);color:#2a1a1d}.ghost{background:#ffffff2b;color:#fff}.teal{background:var(--teal);color:#fff}
+.redb{background:var(--redd);color:#fff}.plain{background:transparent;border:2px solid var(--line)}
+.tools{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+#q{flex:1 1 240px;height:48px;border-radius:14px;border:0;padding:0 16px;font-size:16px;background:#fff;color:#2a1a1d}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:#ffffff2b;color:#fff;min-height:40px;border-radius:999px}
+.chips button[aria-pressed=true]{background:#fff;color:var(--redd)}
+main{padding:20px max(4vw,16px) calc(60px + env(safe-area-inset-bottom));max-width:1400px;margin:0 auto}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 2px 0 var(--line),0 10px 24px #0000000f;display:flex;flex-direction:column;position:relative;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 320px}
+.ph{aspect-ratio:1;background:#fdeee2;display:grid;place-items:center;position:relative}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph svg{width:42%;opacity:.35}
+.tag{position:absolute;right:10px;bottom:10px;background:var(--sun);color:#2a1a1d;font-weight:800;font-size:22px;line-height:1;padding:9px 12px 8px;border-radius:12px;white-space:nowrap;transform:rotate(-3deg);box-shadow:0 3px 0 #0002}
+.out{position:absolute;left:10px;top:10px;background:#2a1a1d;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.info{padding:12px 14px 14px;display:grid;gap:2px}
+.info b{font-size:17px;line-height:1.3}
+.info span{color:var(--mute);font-size:14px;min-height:1.4em}
+.edit{position:absolute;top:8px;right:8px;background:#fff;border-radius:12px;min-height:40px;padding:0 12px;font-size:14px;box-shadow:0 2px 8px #0002}
+.empty{text-align:center;padding:60px 16px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+.sheet{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.on{display:flex}
+.box{background:var(--card);border-radius:22px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px}
+.box h2{font-size:26px;margin-bottom:14px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:12px}
+.f{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;font-weight:400;width:100%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pick{border:3px dashed var(--line);border-radius:18px;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;margin-bottom:14px;background:var(--bg);width:100%;padding:0;color:var(--mute)}
+.pick img{width:100%;height:100%;object-fit:contain}
+.chk{display:flex;align-items:center;gap:10px;font-size:16px}
+.chk input{width:24px;height:24px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sp{flex:1}
+.err{color:var(--redd);font-weight:700;min-height:1.5em;margin:0}
+.zoom .box{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center}
+.zoom .ph{border-radius:18px;overflow:hidden}
+.zoom h2{font-size:clamp(26px,3.4vw,40px)}
+.big{font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--redd);margin:14px 0 4px;white-space:nowrap}
+.facts{display:grid;gap:6px;color:var(--mute);margin:12px 0 18px}
+.facts strong{color:var(--ink)}
+.lock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:14px;z-index:6;background:#fff;box-shadow:0 4px 14px #0003;font-size:14px;display:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.show .admin{display:none!important}
+body.show .lock{display:block}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2a1a1d;color:#fff;padding:12px 18px;border-radius:14px;z-index:30;display:none;font-weight:700;max-width:90vw;text-align:center}
+.menu{display:grid;gap:10px}
+.menu button{text-align:left}
+.small{font-size:13px;color:var(--mute);margin:12px 0 0}
+@media(max-width:700px){.zoom .box{grid-template-columns:1fr}}
+@media(max-width:600px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tag{font-size:18px}.info b{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1><span id="storeName">Toy Store</span><small>Wholesale catalog</small></h1>
+    <button class="sun admin" id="addBtn">+ Add product</button>
+    <button class="ghost admin" id="showBtn">Customer mode</button>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search by name or code" aria-label="Search products" autocomplete="off">
+    <button class="ghost admin" id="moreBtn">Settings</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <p class="note" id="status">Loading…</p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+</main>
+
+<button class="lock" id="lock">Hold to exit customer mode</button>
+
+<div class="sheet" id="form">
+  <form class="box" id="pform">
+    <h2 id="formTitle">Add product</h2>
+    <button type="button" class="pick" id="pick">Tap to take or choose a photo</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <label>Product name<input class="f" id="fName" required maxlength="80"></label>
+    <div class="row">
+      <label>Code<input class="f" id="fCode" maxlength="30" placeholder="e.g. A-102"></label>
+      <label>Category<input class="f" id="fCat" list="cats" maxlength="40" placeholder="e.g. Dolls"></label>
+    </div>
+    <datalist id="cats"></datalist>
+    <div class="row">
+      <label>Wholesale price per piece<input class="f" id="fPrice" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+      <label>Pieces per carton<input class="f" id="fPack" type="number" inputmode="numeric" step="1" min="0" placeholder="optional"></label>
+    </div>
+    <label>Minimum order (pieces)<input class="f" id="fMin" type="number" inputmode="numeric" step="1" min="0" placeholder="optional"></label>
+    <label class="chk"><input type="checkbox" id="fOut"> Sold out</label>
+    <p class="err" id="ferr"></p>
+    <div class="acts">
+      <button type="button" class="plain" id="delBtn" hidden>Delete</button>
+      <span class="sp"></span>
+      <button type="button" class="plain" id="cancel">Cancel</button>
+      <button type="submit" class="teal" id="save">Save</button>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="confirm">
+  <div class="box">
+    <h2 id="cTitle">Are you sure?</h2>
+    <p id="cMsg"></p>
+    <div class="acts"><span class="sp"></span><button class="plain" id="cNo">Cancel</button><button class="redb" id="cYes">Yes</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="settings">
+  <form class="box" id="sform">
+    <h2>Settings</h2>
+    <label>Store name<input class="f" id="sName" maxlength="50"></label>
+    <label>Currency symbol<input class="f" id="sCur" maxlength="5"></label>
+    <div class="acts"><span class="sp"></span><button class="teal">Save</button></div>
+    <h2 style="margin-top:22px">Backup</h2>
+    <div class="menu">
+      <button type="button" class="plain" id="expBtn">Export backup file</button>
+      <button type="button" class="plain" id="impBtn">Restore from backup file</button>
+      <input type="file" id="impFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="small" id="usage"></p>
+    <div class="acts"><span class="sp"></span><button type="button" class="plain" id="sClose">Close</button></div>
+  </form>
+</div>
+
+<div class="sheet zoom" id="zoom">
+  <div class="box">
+    <div class="ph" id="zImg"></div>
+    <div>
+      <h2 id="zName"></h2>
+      <div class="big" id="zPrice"></div>
+      <div class="facts" id="zFacts"></div>
+      <div class="acts">
+        <button class="plain" id="zPrev">‹ Previous</button>
+        <button class="plain" id="zNext">Next ›</button>
+        <span class="sp"></span>
+        <button class="teal" id="zClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
+
+/* ================= storage (IndexedDB on the device) ================= */
+// products: small records, loaded all at once. images: blobs, loaded only when needed.
+let idb;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('toy-catalog', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('products', { keyPath: 'id' });
+      d.createObjectStore('images', { keyPath: 'id' });
+      d.createObjectStore('settings');
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const store = (name, mode = 'readonly') => idb.transaction(name, mode).objectStore(name);
+function write(names, fn) {
+  return new Promise((res, rej) => {
+    const t = idb.transaction(names, 'readwrite');
+    fn(t);
+    t.oncomplete = () => res();
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error);
+  });
+}
+
+/* ================= state ================= */
+let items = [];                 // sorted by category, then name
+const byId = new Map();         // id -> product           O(1) lookup
+const cards = new Map();        // id -> card element      built once, reused
+const thumbs = new Map();       // id -> object URL        loaded once
+let settings = { name: 'Toy Store', cur: '₪' };
+let cat = 'All', editing = null, newImg = null, zoomList = [], zoomAt = 0, zoomUrl = null;
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const money = n => settings.cur + ' ' + (Math.round((Number(n) || 0) * 100) / 100).toString();
+const cmp = (a, b) => (a.cat || '').localeCompare(b.cat || '') || (a.name || '').localeCompare(b.name || '');
+const key = p => ((p.name || '') + ' ' + (p.code || '')).toLowerCase();
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); }
+const open = id => $(id).classList.add('on');
+const close = id => $(id).classList.remove('on');
+
+// binary search: where p belongs in the sorted list — O(log n)
+function slot(p) {
+  let lo = 0, hi = items.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (cmp(items[m], p) < 0) lo = m + 1; else hi = m; }
+  return lo;
+}
+function putItem(p) {
+  const old = byId.get(p.id);
+  if (old) items.splice(items.indexOf(old), 1);
+  p._k = key(p);
+  items.splice(slot(p), 0, p);
+  byId.set(p.id, p);
+  cards.set(p.id, makeCard(p));      // rebuild only this one card
+}
+function dropItem(id) {
+  const p = byId.get(id); if (!p) return;
+  items.splice(items.indexOf(p), 1);
+  byId.delete(id); cards.delete(id); forgetThumb(id);
+}
+function forgetThumb(id) { const u = thumbs.get(id); if (u) { URL.revokeObjectURL(u); thumbs.delete(id); } }
+const plain = p => ({ id: p.id, name: p.name, code: p.code, cat: p.cat, price: p.price, pack: p.pack, min: p.min, out: p.out, img: p.img, t: p.t });
+
+/* ================= cards ================= */
+// thumbnails load only when a card is about to scroll into view
+const io = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); loadThumb(e.target); }
+}, { rootMargin: '600px' });
+
+async function loadThumb(card) {
+  const id = card.dataset.id;
+  let url = thumbs.get(id);
+  if (!url) {
+    const rec = await req(store('images').get(id));
+    if (!rec) return;
+    url = URL.createObjectURL(rec.thumb);
+    thumbs.set(id, url);
+  }
+  const img = card.querySelector('img'); if (img) img.src = url;
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function makeCard(p) {
+  const c = el('div', 'card'); c.dataset.id = p.id; c.tabIndex = 0;
+  const ph = el('div', 'ph');
+  if (p.img) { const i = el('img'); i.alt = p.name; i.decoding = 'async'; ph.append(i); } else ph.innerHTML = BOX;
+  if (p.out) ph.append(el('span', 'out', 'Sold out'));
+  ph.append(el('span', 'tag', money(p.price)));
+  const info = el('div', 'info');
+  info.append(el('b', '', p.name), el('span', '', [p.code, p.pack ? 'Carton: ' + p.pack + ' pcs' : ''].filter(Boolean).join(' · ')));
+  const ed = el('button', 'edit admin', 'Edit'); ed.dataset.edit = p.id;
+  c.append(ph, info, ed);
+  if (p.img) io.observe(c);
+  return c;
+}
+
+/* ================= render ================= */
+function visible() {
+  const q = $('q').value.trim().toLowerCase();
+  if (cat === 'All' && !q) return items;
+  return items.filter(p => (cat === 'All' || p.cat === cat) && (!q || p._k.includes(q)));
+}
+
+function renderChips() {
+  const cats = [...new Set(items.map(p => p.cat))];      // already in sorted order
+  if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
+  const frag = document.createDocumentFragment(), dl = document.createDocumentFragment();
+  for (const c of ['All', ...cats]) {
+    const b = el('button', '', c); b.type = 'button'; b.dataset.c = c; b.setAttribute('aria-pressed', c === cat); frag.append(b);
+    if (c !== 'All') { const o = el('option'); o.value = c; dl.append(o); }
+  }
+  $('chips').replaceChildren(frag); $('cats').replaceChildren(dl);
+}
+
+function render() {
+  renderChips();
+  const list = visible();
+  const frag = document.createDocumentFragment();
+  for (const p of list) frag.append(cards.get(p.id));    // reuse existing elements
+  $('grid').replaceChildren(frag);
+  const em = $('empty');
+  if (!items.length) { em.hidden = false; em.innerHTML = '<h2>Your catalog is empty</h2><p>Tap “+ Add product”, take a photo of a toy and type its wholesale price.</p>'; }
+  else if (!list.length) { em.hidden = false; em.innerHTML = '<h2>Nothing found</h2><p>Try another search or category.</p>'; }
+  else em.hidden = true;
+  $('status').textContent = items.length ? (list.length === items.length ? items.length + ' products' : list.length + ' of ' + items.length + ' products') + ' · tap a product to show it large' : '';
+}
+function renderHead() { $('storeName').textContent = settings.name; document.title = settings.name + ' Catalog'; }
+
+/* ================= images ================= */
+async function resize(file, max, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ================= add / edit ================= */
+function openForm(p) {
+  editing = p || null; newImg = null;
+  $('formTitle').textContent = p ? 'Edit product' : 'Add product';
+  $('fName').value = p?.name || ''; $('fCode').value = p?.code || '';
+  $('fCat').value = p ? (p.cat === 'Other' ? '' : p.cat) : (cat !== 'All' ? cat : '');
+  $('fPrice').value = p?.price ?? ''; $('fPack').value = p?.pack || ''; $('fMin').value = p?.min || ''; $('fOut').checked = !!p?.out;
+  $('pick').textContent = 'Tap to take or choose a photo';
+  if (p?.img && thumbs.get(p.id)) { const i = el('img'); i.src = thumbs.get(p.id); $('pick').replaceChildren(i); }
+  $('delBtn').hidden = !p; $('ferr').textContent = ''; $('save').disabled = false;
+  open('form');
+}
+
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('save').disabled = true; $('ferr').textContent = '';
+  try {
+    const [thumb, full] = await Promise.all([resize(f, 480, 0.78), resize(f, 1400, 0.84)]);
+    newImg = { thumb, full };
+    const i = el('img'); i.src = URL.createObjectURL(thumb); i.onload = () => URL.revokeObjectURL(i.src);
+    $('pick').replaceChildren(i);
+  } catch { $('ferr').textContent = 'Could not read that photo. Try another one.'; }
+  $('save').disabled = false;
+};
+
+$('pform').onsubmit = async e => {
+  e.preventDefault();
+  const p = {
+    id: editing?.id || uid(),
+    name: $('fName').value.trim(), code: $('fCode').value.trim(), cat: $('fCat').value.trim() || 'Other',
+    price: Number($('fPrice').value) || 0, pack: parseInt($('fPack').value, 10) || 0, min: parseInt($('fMin').value, 10) || 0,
+    out: $('fOut').checked, img: !!(newImg || editing?.img), t: editing?.t || Date.now()
+  };
+  if (!p.name) return;
+  $('save').disabled = true;
+  try {
+    await write(['products', 'images'], t => {
+      t.objectStore('products').put(plain(p));
+      if (newImg) t.objectStore('images').put({ id: p.id, ...newImg });
+    });
+    if (newImg) forgetThumb(p.id);
+    putItem(p); render();
+    close('form'); toast(editing ? 'Saved' : 'Product added');
+  } catch (err) {
+    $('ferr').textContent = err?.name === 'QuotaExceededError' ? 'The device storage is full.' : 'Could not save. Try again.';
+    $('save').disabled = false;
+  }
+};
+$('cancel').onclick = () => close('form');
+
+let onYes = null;
+function ask(title, msg, yes, fn) { $('cTitle').textContent = title; $('cMsg').textContent = msg; $('cYes').textContent = yes; onYes = fn; open('confirm'); }
+$('cNo').onclick = () => close('confirm');
+$('cYes').onclick = () => { close('confirm'); onYes?.(); };
+
+$('delBtn').onclick = () => {
+  const p = editing;
+  ask('Delete this product?', p.name, 'Delete', async () => {
+    try {
+      await write(['products', 'images'], t => { t.objectStore('products').delete(p.id); t.objectStore('images').delete(p.id); });
+      dropItem(p.id); render(); close('form'); toast('Deleted');
+    } catch { toast('Could not delete. Try again.'); }
+  });
+};
+
+/* ================= settings & backup ================= */
+$('moreBtn').onclick = async () => {
+  $('sName').value = settings.name; $('sCur').value = settings.cur; $('usage').textContent = '';
+  open('settings');
+  try {
+    const e = await navigator.storage?.estimate?.();
+    if (e) $('usage').textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB on this device.';
+  } catch {}
+};
+$('sClose').onclick = () => close('settings');
+$('sform').onsubmit = async e => {
+  e.preventDefault();
+  settings = { name: $('sName').value.trim() || 'Toy Store', cur: $('sCur').value.trim() || '₪' };
+  try { await write(['settings'], t => t.objectStore('settings').put(settings, 'main')); } catch { toast('Could not save settings.'); return; }
+  renderHead();
+  for (const p of items) cards.set(p.id, makeCard(p));   // prices show the new currency
+  render(); close('settings'); toast('Saved');
+};
+
+const toData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+
+$('expBtn').onclick = async () => {
+  try {
+    toast('Preparing backup…');
+    const imgs = await req(store('images').getAll());
+    const out = { app: 'toy-catalog', v: 1, settings, products: items.map(plain), images: [] };
+    for (const r of imgs) out.images.push({ id: r.id, thumb: await toData(r.thumb), full: await toData(r.full) });
+    const name = 'catalog-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    const file = new File([JSON.stringify(out)], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); }
+    else { const a = el('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+  } catch (err) { if (err?.name !== 'AbortError') toast('Could not export the backup.'); }
+};
+
+$('impBtn').onclick = () => $('impFile').click();
+$('impFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  ask('Restore this backup?', 'Products from the file will be added. Products already here with the same ID will be replaced.', 'Restore', async () => {
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== 'toy-catalog' || !Array.isArray(data.products)) throw new Error('bad file');
+      const imgs = [];
+      for (const r of data.images || []) imgs.push({ id: String(r.id), thumb: await (await fetch(r.thumb)).blob(), full: await (await fetch(r.full)).blob() });
+      const prods = data.products.map(p => ({
+        id: String(p.id), name: String(p.name || ''), code: String(p.code || ''), cat: String(p.cat || 'Other'),
+        price: Number(p.price) || 0, pack: parseInt(p.pack, 10) || 0, min: parseInt(p.min, 10) || 0, out: !!p.out, img: !!p.img, t: Number(p.t) || Date.now()
+      }));
+      await write(['products', 'images', 'settings'], t => {
+        for (const p of prods) t.objectStore('products').put(p);
+        for (const r of imgs) t.objectStore('images').put(r);
+        if (data.settings) t.objectStore('settings').put({ name: String(data.settings.name || 'Toy Store'), cur: String(data.settings.cur || '₪') }, 'main');
+      });
+      location.reload();
+    } catch { toast('That file is not a valid catalog backup.'); }
+  });
+};
+
+/* ================= events ================= */
+$('chips').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; render(); } };
+let qt; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(render, 120); };   // debounce typing
+$('addBtn').onclick = () => openForm(null);
+$('grid').onclick = e => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { openForm(byId.get(ed.dataset.edit)); return; }
+  const c = e.target.closest('.card'); if (!c) return;
+  zoomList = visible(); showZoom(zoomList.indexOf(byId.get(c.dataset.id)));
+};
+$('grid').onkeydown = e => { if (e.key === 'Enter' && e.target.classList.contains('card')) e.target.click(); };
+
+async function showZoom(i) {
+  if (!zoomList.length) return;
+  zoomAt = (i + zoomList.length) % zoomList.length;
+  const p = zoomList[zoomAt];
+  $('zName').textContent = p.name;
+  $('zPrice').textContent = money(p.price);
+  const line = (label, val) => { const d = el('div'); d.append(label, el('strong', '', val)); return d; };
+  const facts = [el('div', '', 'per piece')];
+  if (p.code) facts.push(line('Code: ', p.code));
+  if (p.pack) { const d = line('Carton: ', p.pack + ' pcs'); d.append(' = ', el('strong', '', money(p.price * p.pack))); facts.push(d); }
+  if (p.min) facts.push(line('Minimum order: ', p.min + ' pcs'));
+  if (p.out) { const s = el('strong', '', 'Sold out'); s.style.color = 'var(--redd)'; facts.push(s); }
+  $('zFacts').replaceChildren(...facts);
+  $('zPrev').hidden = $('zNext').hidden = zoomList.length < 2;
+  if (zoomUrl) { URL.revokeObjectURL(zoomUrl); zoomUrl = null; }
+  $('zImg').innerHTML = BOX;
+  open('zoom');
+  if (p.img) {
+    const rec = await req(store('images').get(p.id));
+    if (rec && zoomList[zoomAt] === p) { zoomUrl = URL.createObjectURL(rec.full); const im = el('img'); im.src = zoomUrl; im.alt = p.name; $('zImg').replaceChildren(im); }
+  }
+}
+$('zPrev').onclick = () => showZoom(zoomAt - 1);
+$('zNext').onclick = () => showZoom(zoomAt + 1);
+$('zClose').onclick = () => close('zoom');
+for (const s of document.querySelectorAll('.sheet')) s.addEventListener('click', e => { if (e.target === s && s.id !== 'form') close(s.id); });
+document.addEventListener('keydown', e => {
+  if (!$('zoom').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') showZoom(zoomAt + 1);
+  if (e.key === 'ArrowLeft') showZoom(zoomAt - 1);
+  if (e.key === 'Escape') close('zoom');
+});
+let sx = 0;
+$('zoom').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+$('zoom').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 60 && zoomList.length > 1) showZoom(zoomAt + (d < 0 ? 1 : -1)); });
+
+/* customer mode: hold the bottom button 1.2 s to leave */
+$('showBtn').onclick = () => { document.body.classList.add('show'); toast('Customer mode — hold the bottom button to exit'); };
+let hold;
+$('lock').addEventListener('pointerdown', () => { hold = setTimeout(() => { document.body.classList.remove('show'); toast('Back to edit mode'); }, 1200); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('lock').addEventListener(ev, () => clearTimeout(hold));
+$('lock').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= start ================= */
+(async () => {
+  try {
+    idb = await openDB();
+    navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear our data
+    const [list, s] = await Promise.all([req(store('products').getAll()), req(store('settings').get('main'))]);
+    if (s) settings = s;
+    for (const p of list) p._k = key(p);
+    items = list.sort(cmp);                              // O(n log n), once
+    for (const p of items) { byId.set(p.id, p); cards.set(p.id, makeCard(p)); }
+    renderHead(); render();
+  } catch {
+    $('status').textContent = 'This browser blocked storage. Open the app from Safari or Chrome (not a private window).';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+}
+</script>
+</body>
+</html>
