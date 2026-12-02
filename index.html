@@ -391,7 +391,7 @@ function render() {
 function renderHead() { $('storeName').textContent = settings.name; document.title = settings.name; }
 
 /* ================= السلة ================= */
-const stepOf = p => p.pack > 0 ? p.pack : 1;          // الزائد بيضيف كرتونة إذا محدد عددها، وإلا قطعة
+const stepOf = () => 1;                                // كل ضغطة على + أو − = قطعة وحدة
 let cartSaveT;
 function cartChanged(id) {
   let n = 0; for (const _ of cart) n++;
@@ -403,7 +403,7 @@ function cartChanged(id) {
 function addToCart(id) {
   const p = byId.get(id); if (!p) return;
   const q = (cart.get(id) || 0) + stepOf(p);
-  cart.set(id, Math.max(q, p.min || 0));
+  cart.set(id, q);
   cartChanged(id);
   toast('انضاف للسلة: ' + p.name + ' (' + cart.get(id) + ' قطعة)');
 }
