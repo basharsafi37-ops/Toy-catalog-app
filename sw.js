@@ -3,7 +3,7 @@
 // - In the background it downloads the newest index.html, so an upload to GitHub
 //   shows up the next time the app is opened.
 // - A missing optional file (an icon) never breaks the offline install.
-const VERSION = 'dunya-v7';
+const VERSION = 'dunya-v9';
 const CORE = ['./index.html'];
 const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const PAGE = new URL('./index.html', self.registration.scope).href;
