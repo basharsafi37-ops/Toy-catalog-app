@@ -182,7 +182,6 @@ body.show .lock{display:block}
     <div class="acts">
       <button class="plain" id="cClear">تفريغ السلة</button>
       <span class="sp"></span>
-      <button class="wa" id="cShare">واتساب</button>
       <button class="blue" id="cDone">تأكيد البيع</button>
     </div>
   </div>
@@ -212,7 +211,6 @@ body.show .lock{display:block}
     <h2>الإعدادات</h2>
     <label>اسم المحل<input class="f" id="sName" maxlength="50"></label>
     <label>رمز العملة<input class="f" id="sCur" maxlength="5"></label>
-    <label>رقم الواتساب اللي بتنبعتله الفواتير<input class="f" id="sWa" type="tel" inputmode="tel" maxlength="20" dir="ltr" placeholder="+972 599231110"></label>
     <div class="acts"><span class="sp"></span><button class="blue">حفظ</button></div>
     <h2 style="margin-top:22px">نسخة احتياطية</h2>
     <div class="menu">
@@ -313,7 +311,7 @@ const cmp = (a, b) => (a.cat || '').localeCompare(b.cat || '', 'ar') || (a.name 
 // توحيد الأحرف بالبحث: أ إ آ ← ا ، ة ← ه ، ى ← ي ، بدون تشكيل — O(طول النص)
 const norm = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const key = p => norm((p.name || '') + ' ' + (p.code || ''));
-const APP_VERSION = '8';
+const APP_VERSION = '9';
 const fmtDate = t => new Date(t).toLocaleString('ar-PS-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); }
@@ -447,7 +445,7 @@ function renderCart() {
   box.replaceChildren(frag);
   if (!cart.size) box.replaceChildren(el('p', 'note', 'السلة فاضية. اضغط + على أي منتج لإضافته.'));
   $('cTotal').textContent = money(cartTotal());
-  $('cDone').disabled = $('cShare').disabled = !cart.size;
+  $('cDone').disabled = !cart.size;
 }
 function updateLine(row) {
   const id = row.dataset.id, p = byId.get(id), q = cart.get(id);
@@ -481,20 +479,7 @@ async function fillCustomers() {
     $('custList').replaceChildren(dl);
   } catch {}
 }
-/* ================= واتساب ================= */
-// رقم يبدأ بـ 0 بياخد المقدمة 972 ، أو اكتبه مع المقدمة
-function waNumber(p) {
-  let d = String(p || '').replace(/\D/g, '');
-  if (!d) return '';
-  if (d.startsWith('00')) d = d.slice(2);
-  else if (d.startsWith('0')) d = '972' + d.slice(1);
-  return d;
-}
-const WA_TO = '972599231110';                       // الرقم الثابت اللي بتنبعتله كل الفواتير
-function sendWa(text) {
-  const a = el('a'); a.href = 'https://wa.me/' + (waNumber(settings.wa) || WA_TO) + '?text=' + encodeURIComponent(text);
-  a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
-}
+
 $('cLines').onclick = e => {
   const rm = e.target.closest('[data-rm]');
   if (rm) { cart.delete(rm.dataset.rm); cartChanged(rm.dataset.rm); renderCart(); return; }
@@ -597,7 +582,7 @@ async function invoicePdf(inv) {
     jpegs.push(new Uint8Array(await blob.arrayBuffer()));
   }
   const file = pdfFile(jpegs, 'فاتورة-' + inv.no + (inv.customer ? '-' + inv.customer.replace(/[\\/:*?"<>|]/g, '') : '') + '.pdf');
-  offerFile(file, 'فاتورة رقم ' + inv.no + ' جاهزة', 'ملف PDF · ' + chunks.length + ' صفحة · ' + Math.ceil(file.size / 1024) + ' كيلوبايت. ابعتها للزبون عالواتس أو احفظها.');
+  offerFile(file, 'فاتورة رقم ' + inv.no + ' جاهزة', 'اكبس «إرسال عالواتس»، اختار واتساب، وبعدين محادثة رقم الفواتير.', null, 'إرسال عالواتس', 'فاتورة رقم ' + inv.no + (inv.customer ? ' — ' + inv.customer : ''));
 }
 
 async function shareText(text) {
@@ -611,7 +596,6 @@ function cartInvoice(no) {
   for (const [id, q] of cart) { const p = byId.get(id); if (p) lines.push({ name: p.name, code: p.code || '', price: r2(p.price), qty: q }); }
   return { id: Date.now(), no, customer: customer.trim(), phone: phone.trim(), t: Date.now(), lines, total: cartTotal() };
 }
-$('cShare').onclick = () => sendWa(invoiceText(cartInvoice(0)));
 $('cDone').onclick = async () => {
   if (!cart.size) return;
   try {
@@ -623,7 +607,7 @@ $('cDone').onclick = async () => {
     for (const id of ids) cartChanged(id);
     cartChanged(); close('cart');
     await openInvoices(); showInvoice(inv);
-    toast('تم البيع — فاتورة رقم ' + inv.no);
+    toast('تم البيع — اكبس «إرسال الفاتورة PDF عالواتس»');
   } catch { toast('ما انحفظت الفاتورة. جرّب مرة تانية.'); }
 };
 
@@ -659,13 +643,13 @@ function showInvoice(v) {
   frag.append(tb);
   const tot = el('div', 'total'); tot.append(el('span', '', 'المجموع'), el('b', '', money(v.total))); frag.append(tot);
   const acts = el('div', 'acts');
-  const back = el('button', 'plain', 'رجوع'), sh = el('button', 'wa', 'إرسال عالواتس'), pdf = el('button', 'blue', 'فاتورة PDF'), del = el('button', 'plain', 'حذف الفاتورة');
+  const back = el('button', 'plain', 'رجوع'), pdf = el('button', 'wa', 'إرسال الفاتورة PDF عالواتس'), del = el('button', 'plain', 'حذف الفاتورة');
   pdf.onclick = () => invoicePdf(v).catch(() => toast('ما قدرت أعمل الـ PDF.'));
-  back.onclick = openInvoices; sh.onclick = () => sendWa(invoiceText(v));
+  back.onclick = openInvoices;
   del.onclick = () => ask('حذف الفاتورة رقم ' + v.no + '؟', 'ما بتقدر ترجعها بعد الحذف.', 'حذف', async () => {
     try { await write(['invoices'], t => t.objectStore('invoices').delete(v.id)); openInvoices(); toast('انحذفت الفاتورة'); } catch { toast('ما انحذفت. جرّب مرة تانية.'); }
   });
-  acts.append(del, el('span', 'sp'), back, sh, pdf); frag.append(acts);
+  acts.append(del, el('span', 'sp'), back, pdf); frag.append(acts);
   box.replaceChildren(frag); box.hidden = false; $('invList').hidden = true;
   $('invoices').querySelector('.box').scrollTop = 0;
 }
@@ -756,7 +740,7 @@ $('delBtn').onclick = () => {
 
 /* ================= الإعدادات والنسخ الاحتياطي ================= */
 $('moreBtn').onclick = async () => {
-  $('sName').value = settings.name; $('sCur').value = settings.cur; $('sWa').value = '+' + (waNumber(settings.wa) || WA_TO); $('usage').textContent = '';
+  $('sName').value = settings.name; $('sCur').value = settings.cur; $('usage').textContent = '';
   open('settings');
   $('ver').textContent = APP_VERSION;
   try { const e = await navigator.storage?.estimate?.(); if (e) $('usage').textContent = 'المساحة المستخدمة على الجهاز: ' + (e.usage / 1048576).toFixed(1) + ' ميغابايت'; } catch {}
@@ -768,7 +752,7 @@ $('moreBtn').onclick = async () => {
 $('sClose').onclick = () => close('settings');
 $('sform').onsubmit = async e => {
   e.preventDefault();
-  settings = { name: $('sName').value.trim() || STORE, cur: $('sCur').value.trim() || '₪', wa: waNumber($('sWa').value) || WA_TO };
+  settings = { name: $('sName').value.trim() || STORE, cur: $('sCur').value.trim() || '₪' };
   try { await write(['settings'], t => t.objectStore('settings').put(settings, 'main')); } catch { toast('ما انحفظت الإعدادات.'); return; }
   renderHead();
   for (const p of items) cards.set(p.id, makeCard(p));
@@ -791,14 +775,15 @@ $('expBtn').onclick = async () => {
 };
 // ملف جاهز (نسخة احتياطية أو فاتورة PDF): المشاركة والتنزيل من ضغطة جديدة، عشان المتصفح ما يرفضهم
 let ready = null;
-function offerFile(file, title, msg, after) {
-  ready = { file, after };
+function offerFile(file, title, msg, after, label, caption) {
+  ready = { file, after, caption };
   $('bkTitle').textContent = title; $('bkMsg').textContent = msg;
+  $('bkShare').textContent = label || 'مشاركة (واتساب، درايف، إيميل…)';
   $('bkShare').hidden = !navigator.canShare?.({ files: [file] });
   open('bk');
 }
 $('bkShare').onclick = async () => {
-  try { await navigator.share({ files: [ready.file], title: ready.file.name }); close('bk'); ready.after?.(); }
+  try { await navigator.share(ready.caption ? { files: [ready.file], text: ready.caption } : { files: [ready.file], title: ready.file.name }); close('bk'); ready.after?.(); }
   catch (e) { if (e?.name !== 'AbortError') toast('ما زبطت المشاركة، جرّب «تنزيل على الجهاز».'); }
 };
 $('bkSave').onclick = () => {
@@ -834,7 +819,7 @@ $('impFile').onchange = e => {
         for (const r of imgs) t.objectStore('images').put(r);
         for (const v of invs) t.objectStore('invoices').put(v);
         t.objectStore('settings').put(Math.max(cur, Number(data.invNo) || 0), 'invNo');
-        if (data.settings) t.objectStore('settings').put({ name: String(data.settings.name || STORE), cur: String(data.settings.cur || '₪'), wa: String(data.settings.wa || WA_TO) }, 'main');
+        if (data.settings) t.objectStore('settings').put({ name: String(data.settings.name || STORE), cur: String(data.settings.cur || '₪') }, 'main');
       });
       location.reload();
     } catch { toast('هاد الملف مش نسخة احتياطية صالحة.'); }
